@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Mesas de Exámenes - Febrero 2026</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2d3748 0%, #1a202c 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #2d3748;
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            font-size: 2.2em;
+            font-weight: bold;
+            color: #2d3748;
+        }
+
+        .search-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1.8em;
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-weight: 600;
+            border-bottom: 3px solid #4299e1;
+            padding-bottom: 10px;
+        }
+
+        .search-controls {
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .search-input-wrapper {
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 15px 50px 15px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #4299e1;
+            box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.1);
+        }
+
+        .clear-btn {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #f7fafc;
+            border: none;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .clear-btn:hover {
+            background: #e2e8f0;
+        }
+
+        .clear-btn.active {
+            display: flex;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #4299e1;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #3182ce;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(66, 153, 225, 0.3);
+        }
+
+        .btn-secondary {
+            background: #718096;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #4a5568;
+        }
+
+        .btn-success {
+            background: #48bb78;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #38a169;
+        }
+
+        .filters-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            color: #4a5568;
+            font-size: 0.95em;
+        }
+
+        select {
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1em;
+            background: white;
+            cursor: pointer;
+            transition: border-color 0.3s ease;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #4299e1;
+        }
+
+        .results-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+            display: none;
+        }
+
+        .results-section.active {
+            display: block;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .results-count {
+            font-size: 1.2em;
+            color: #2d3748;
+        }
+
+        .results-count strong {
+            color: #4299e1;
+            font-size: 1.3em;
+        }
+
+        .results-grid {
+            display: grid;
+            gap: 20px;
+        }
+
+        .mesa-card {
+            background: linear-gradient(135deg, #f7fafc 0%, #ffffff 100%);
+            border: 2px solid #e2e8f0;
+            border-left: 5px solid #4299e1;
+            padding: 25px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .mesa-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .mesa-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 20px;
+        }
+
+        .mesa-title {
+            font-size: 1.4em;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+
+        .mesa-ubicacion {
+            display: inline-block;
+            padding: 6px 14px;
+            background: #edf2f7;
+            color: #2d3748;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 600;
+        }
+
+        .mesa-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f7fafc;
+            border-radius: 8px;
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .detail-label {
+            font-size: 0.85em;
+            color: #718096;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .detail-value {
+            font-size: 1.1em;
+            color: #2d3748;
+            font-weight: 600;
+        }
+
+        .profesores-section {
+            margin-top: 20px;
+            padding: 20px;
+            background: #e6fffa;
+            border-radius: 8px;
+            border-left: 4px solid #38b2ac;
+        }
+
+        .profesores-title {
+            font-weight: 600;
+            color: #234e52;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .profesor-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: white;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            border: 1px solid #b2f5ea;
+        }
+
+        .profesor-nombre {
+            font-weight: 500;
+            color: #2d3748;
+        }
+
+        .attendance-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .attendance-btn {
+            padding: 6px 14px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-present {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .btn-present:hover, .btn-present.active {
+            background: #48bb78;
+            color: white;
+        }
+
+        .btn-absent {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+
+        .btn-absent:hover, .btn-absent.active {
+            background: #f56565;
+            color: white;
+        }
+
+        .summary-section {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fefcbf;
+            border-radius: 8px;
+            border-left: 4px solid #d69e2e;
+        }
+
+        .summary-text {
+            color: #744210;
+            font-size: 0.95em;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: #a0aec0;
+        }
+
+        .no-results-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .help-text {
+            background: #ebf8ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 0.95em;
+            color: #2c5282;
+            border-left: 4px solid #4299e1;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            max-width: 900px;
+            width: 90%;
+            margin: 50px auto;
+            padding: 40px;
+            border-radius: 15px;
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            font-size: 2em;
+            cursor: pointer;
+            color: #a0aec0;
+            transition: color 0.3s ease;
+        }
+
+        .close-modal:hover {
+            color: #2d3748;
+        }
+
+        .report-content {
+            font-family: Arial, sans-serif;
+            line-height: 1.8;
+        }
+
+        .report-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #2d3748;
+        }
+
+        .report-title {
+            font-size: 1.8em;
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+
+        .report-subtitle {
+            color: #718096;
+            font-size: 1.1em;
+        }
+
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        .report-table th {
+            background: #2d3748;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .report-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .report-table tr:hover {
+            background: #f7fafc;
+        }
+
+        .status-present {
+            color: #22543d;
+            background: #c6f6d5;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .status-absent {
+            color: #742a2a;
+            background: #fed7d7;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+            .modal {
+                display: block;
+                position: relative;
+                background: white;
+            }
+            .modal-content {
+                box-shadow: none;
+                max-width: 100%;
+                padding: 20px;
+            }
+            .close-modal, .btn {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .search-controls {
+                grid-template-columns: 1fr;
+            }
+
+            .mesa-details {
+                grid-template-columns: 1fr;
+            }
+
+            .profesor-item {
+                flex-direction: column;
+                gap: 10px;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📋 Sistema de Mesas de Exámenes</h1>
+            <p class="subtitle">Febrero 2026 - Búsqueda, Gestión de Asistencias y Generación de Informes</p>
+        </header>
+
+        <div class="dashboard">
+            <div class="stat-card">
+                <div class="stat-label">Total Mesas</div>
+                <div class="stat-value" id="totalMesas">16</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Profesores</div>
+                <div class="stat-value" id="totalProfesores">219</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Presentes</div>
+                <div class="stat-value" style="color: #48bb78;" id="totalPresentes">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Ausentes</div>
+                <div class="stat-value" style="color: #f56565;" id="totalAusentes">0</div>
+            </div>
+        </div>
+
+        <div class="search-section">
+            <h2 class="section-title">🔍 Búsqueda de Mesas</h2>
+            
+            <div class="search-controls">
+                <div class="search-input-wrapper">
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        class="search-input" 
+                        placeholder="Buscar por profesor o área/materia..."
+                        autocomplete="off"
+                    >
+                    <button class="clear-btn" id="clearSearchBtn" title="Limpiar búsqueda">✕</button>
+                </div>
+                <button class="btn btn-primary" id="searchBtn">Buscar</button>
+                <button class="btn btn-secondary" id="resetBtn">Limpiar Todo</button>
+            </div>
+
+            <div class="filters-row">
+                <div class="filter-group">
+                    <label>Fecha:</label>
+                    <select id="fechaFilter">
+                        <option value="">Todas las fechas</option>
+                        <option value="19/02/2026">19/02/2026 (Jueves)</option>
+                        <option value="20/02/2026">20/02/2026 (Viernes)</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Ubicación:</label>
+                    <select id="ubicacionFilter">
+                        <option value="">Todas las ubicaciones</option>
+                        <option value="Escuela">Escuela</option>
+                        <option value="Anexo">Anexo</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Horario:</label>
+                    <select id="horarioFilter">
+                        <option value="">Todos los horarios</option>
+                        <option value="07:30">07:30</option>
+                        <option value="13:30">13:30</option>
+                        <option value="17:30">17:30</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="help-text">
+                <strong>💡 Ayuda:</strong> Busque por nombre de profesor o área/materia. Use los filtros para refinar su búsqueda. Puede marcar la asistencia y generar informes descargables.
+            </div>
+        </div>
+
+        <div class="results-section" id="resultsSection">
+            <div class="results-header">
+                <div class="results-count" id="resultsCount">
+                    Resultados encontrados: <strong>0</strong>
+                </div>
+                <button class="btn btn-success" id="generateReportBtn">📄 Generar Informe</button>
+            </div>
+            <div class="results-grid" id="resultsGrid"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="reportModal">
+        <div class="modal-content">
+            <span class="close-modal" id="closeModal">&times;</span>
+            <div class="report-content" id="reportContent"></div>
+            <div style="text-align: center; margin-top: 30px;">
+                <button class="btn btn-primary" id="printReportBtn">🖨️ Imprimir / Guardar PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+// Base de datos de mesas - DATOS REALES
+const DB_MESAS = {
+  "mesas": [
+    {"id": 1, "area": "FPP (Carpintería/Elec/Metal)", "ubicacion": "Anexo", "fecha": "19/02/2026", "dia_semana": "Jueves", "hora": "07:30", "profesores": ["ARIAS, Franco","BAILE, Mario","BERTRAN, Víctor","BUSTOS, Fernando","CARRIÓN, Emanuel","CIANI, Gerardo","CORIA, Sergio","DELENDATTI, Eric","GALIÁN, Gustavo","MORALES, Enzo","PALLERO, Laura","RIVERO, Carlos"]},
+    {"id": 2, "area": "Matemática", "ubicacion": "Escuela", "fecha": "19/02/2026", "dia_semana": "Jueves", "hora": "07:30", "profesores": ["YUBEL, Valeria","PEREYRA, Natacha","TEJADA, Florencia","ALOS, Pablo","GELVEZ, Marcela","TAPIA, Rosana","GÓMEZ, Andrea","GONZÁLEZ, José","LEUZZI, Luis","MUT, Gustavo","AMARFIL, Federico","MEJUTO, Daniela","RODRIGUEZ, Melina"]},
+    {"id": 3, "area": "Informática", "ubicacion": "Escuela", "fecha": "19/02/2026", "dia_semana": "Jueves", "hora": "07:30", "profesores": ["PÁEZ, Bárbara","CASTRO, Paola","ANTUÑA, Betina","BARBOZA, José","ATENCIO, Olga","CORREA, Liliana","PAEZ, Juan Manuel","ROBLEDO, Franco"]},
+    {"id": 4, "area": "Física", "ubicacion": "Escuela", "fecha": "19/02/2026", "dia_semana": "Jueves", "hora": "07:30", "profesores": ["GARRIDO, Rosana","HERRERA, Walter","MANTELLO, Verónica","OBERTI, Natalia","PERRONE, Claudia","ABALLAY, Javier","TORRES, Volney","ARES, Vanesa","ORELLANO, Mauricio"]},
+    {"id": 5, "area": "Biología", "ubicacion": "Escuela", "fecha": "19/02/2026", "dia_semana": "Jueves", "hora": "07:30", "profesores": ["LUNA, Eliana","BOTTA, Ana","FERNÁNDEZ, Marcela","MARQUEZ, Cecilia","HERRERA, Gabriel","MERELES, Lina","HIDALGO, Patricia","OCHOA, Carina"]},
+    {"id": 6, "area": "Tecnología", "ubicacion": "Escuela", "fecha": "19/02/2026", "dia_semana": "Jueves", "hora": "07:30", "profesores": ["ATENCIO, Olga","MERENDA, Enzo","NARANJO, Armando","OLIVARES, Andrea","ORTEGA, Mónica","PALLERO, Laura","REGALADO, Pablo","RODRIGUEZ, Natalia","QUEVEDO, Érica","CORIA, Sergio","LEVÍN, Gustavo"]},
+    {"id": 7, "area": "Educación Artística", "ubicacion": "Escuela", "fecha": "19/02/2026", "dia_semana": "Jueves", "hora": "07:30", "profesores": ["ESCUDERO, Romina","FEMENÍA, Mauricio","HUENCHUPÁN, Julio","ROJAS, Luis","MATOS, Karen","RIVAS, Silvina","CARRIÓN, Verónica","CINCOTTA, Eliana","MARTÍNEZ, Victoria","RUÍZ, Gabriela","BACHA, Zaira","LUDUEÑA, Yesica","MERLO, Luis","VILA, Gema","MOYANO, Mariana"]},
+    {"id": 8, "area": "Dibujo Técnico", "ubicacion": "Escuela", "fecha": "19/02/2026", "dia_semana": "Jueves", "hora": "07:30", "profesores": ["ORMEÑO, Yanina","DALESIO, Raúl","HASCHER, Lorena","ROYÓN, Natalia","JALED, Guillermo","PALLERO, Laura","ROJAS, Alejandra","GONZALEZ, Viviana","CORTEZ, Gustavo","FERRÁ, Martín","GARCÍA, Gustavo","AGUERO, Omar","BARRIOS, Matias","BERÓN, Analía","DISALVO, Mauricio","PAEZ, Romina","RAMÉ, Nicolás","PACHECO, Rosana","MIRANDA, Carina"]},
+    {"id": 9, "area": "Técnico Químico (Todas las materias)", "ubicacion": "Escuela", "fecha": "19/02/2026", "dia_semana": "Jueves", "hora": "13:30", "profesores": ["ROJAS, Carolina","GELVEZ, Marcela","QUIROGA, Paula","TOLEDO, Vanessa","HERRERA, Walter","MURÚA, Sofía","TICLE, Emiliano","ARES, Vanesa","ORELLANO, Andrea","JAIME, Camila","HENRIQUEZ, Rocio","VALDA, Melani","FLORES, Raúl","TARABAY, Claudia","QUIROGA, Paula Soled.","AMARFIL, Rocio","BUSATTO, Lia","CORREA, Yanina","PAROLDI, Emilio","LORENZO, Emiliano","LACIAR, Alejandra","FIGUEROA, Ayelen"]},
+    {"id": 10, "area": "Técnico Electrónico (Todas las materias)", "ubicacion": "Escuela", "fecha": "19/02/2026", "dia_semana": "Jueves", "hora": "17:30", "profesores": ["AMARFIL, Federico","CAÑIZARES, Rocío","GENTILE, Alberto","GODOY, José","MORALES, Valeria","GARCIA, Cristian","PELLUC, César","POGORZELEC, Enrique","POLIMENI, Gustavo","DALESIO, Raúl","BRITO, Claudia","TORRES, Volney","MORALES, Enzo","BARRIOS, Matias","BUSTOS, Fernando","SILVA, Maximiliano","GÓMEZ, Dolores","ARRANZ, Emanuel","MARRELLI, Natacha","LIMA, Mario","FERNANDEZ, Lucas","AVELLANEDA, Alberto","COLLADO, Gerardo","GONZALEZ, Luis","CASTRO, Leonel","ELIZONDO, Claudia"]},
+    {"id": 11, "area": "Lengua y Literatura", "ubicacion": "Escuela", "fecha": "20/02/2026", "dia_semana": "Viernes", "hora": "07:30", "profesores": ["GILABERT, Carina","FLORES, Natalia","ILLANES, María","HERNÁNDEZ, Silvina","MORENO, Carina","SAVALL, Noelia","SARMIENTO, Marcelo","HEREDIA, Paula","SÁNCHEZ, Mabel","ZEBALLOS, María","BAIGORRIA, Sandra","VILLEGAS, Antonio"]},
+    {"id": 12, "area": "Inglés", "ubicacion": "Escuela", "fecha": "20/02/2026", "dia_semana": "Viernes", "hora": "07:30", "profesores": ["ALBORNOZ, Mauricio","BALMACEDA, Mabel","CORREA, Gabriela","BOTTA, Analía","GALLEGO, Ariel","DURÁN, Anabel","SOTO, Fernanda","RAMIREZ, Erica","TOBARES, Ivana","GUZMÁN, Laura","BECERRA, Graciela","TELLO, Virginia","CALVO, Paula","VILLEGAS, Eliana"]},
+    {"id": 13, "area": "Historia", "ubicacion": "Escuela", "fecha": "20/02/2026", "dia_semana": "Viernes", "hora": "07:30", "profesores": ["TEJADA, Florencia","BAIGORRIA, Sandra","ZEBALLOS, María","BORDÓN, Ivana","DE LOS SANTOS, Cintia","DÍAZ, Mónica","RODRÍGUEZ, Luciano","MAZUELOS, Gerardo","MONLA, María E.","RODRIGUEZ, Edith","ZARAGOZA, Osvaldo","ZULIANI, Paula","ALVAREZ, Paola","SALICA, Marisol"]},
+    {"id": 14, "area": "Geografía", "ubicacion": "Escuela", "fecha": "20/02/2026", "dia_semana": "Viernes", "hora": "07:30", "profesores": ["MANRIQUE, Facundo","ZEBALLOS, María","VARGAS, Rosa","MORA, Marcela","LÓPEZ, Verónica","GARCÍA, Gisela","SALICA, Marisol","GUZMÁN, Claudia","MUÑOZ, Matías","ASENCIO, Micaela"]},
+    {"id": 15, "area": "Formación Ética", "ubicacion": "Escuela", "fecha": "20/02/2026", "dia_semana": "Viernes", "hora": "07:30", "profesores": ["ALBARRACÍN, Emilia","DÍAZ, Mónica","GONZALEZ, Susana","GELVEZ, Marcela","TAPIA, Rosana","OLIVIERI, Sabrina","TORRES, María","NEMAN, Mónica","SOTOMAYOR, Horacio","FERNÁNDEZ, Laura","CARDOZO, Analía","VIVES, Natalia","COLPAS, Fernanda","BURGOA, Micaela","PEREZ, Lorena","GONZALEZ, Susana","DÍAZ, Carlos"]},
+    {"id": 16, "area": "M.M.O (Todas las materias)", "ubicacion": "Escuela", "fecha": "20/02/2026", "dia_semana": "Viernes", "hora": "17:30", "profesores": ["ALVAREZ, Hernán","BAILE, Mario","DELENDATTI, Raúl","BARRIONUEVO, Lucio","BUGUEÑO, Fernando","NALE, Agustina","ATAMPIZ, Fabiana","CHASCO, Sandra","CARTA, Camila","OROZCO, Juan","PIZARRO, Facundo","CORTEZ, Gustavo","GONZÁLEZ, Alejandro","DIAZ, Elizabeth","GONZÁLEZ, Viviana","PALLERO, Laura","MARTINEZ, Andrea","MUÑOZ, Laura","MUÑOZ, Liliana","PAPPARELLI, Roland","PEDROZA, Juan","PÉREZ, Claudia","PLAZA, Eduardo","SAAVEDRA, Vanesa","ALEGRE, Martín","GUNELLA, Martín","PONTORIERO, Jorge","TEJADA, Fabio","GONZALEZ, Luis","ARES, Vanesa","GUNELLA, Abel","ROYON, Natalia","SEGURA, Mirta","BERON, Analía","IRUSTA, Jorge","TRINCADO, Ramiro"]}
+  ],
+  "resumen": {
+    "total_mesas": 16,
+    "total_profesores": 219,
+    "fechas": ["19/02/2026", "20/02/2026"],
+    "ubicaciones": ["Escuela", "Anexo"],
+    "horarios": ["07:30", "13:30", "17:30"]
+  }
+};
+
+// Estado de asistencia
+let attendanceData = {};
+
+// Inicializar
+document.addEventListener('DOMContentLoaded', function() {
+    inicializarApp();
+});
+
+function inicializarApp() {
+    cargarEstadisticas();
+    configurarEventListeners();
+    inicializarAsistencias();
+}
+
+function inicializarAsistencias() {
+    DB_MESAS.mesas.forEach(mesa => {
+        attendanceData[mesa.id] = {};
+        mesa.profesores.forEach(profesor => {
+            attendanceData[mesa.id][profesor] = null;
+        });
+    });
+}
+
+function cargarEstadisticas() {
+    document.getElementById('totalMesas').textContent = DB_MESAS.resumen.total_mesas;
+    document.getElementById('totalProfesores').textContent = DB_MESAS.resumen.total_profesores;
+    actualizarEstadisticasAsistencia();
+}
+
+function actualizarEstadisticasAsistencia() {
+    let presentes = 0;
+    let ausentes = 0;
+    
+    Object.values(attendanceData).forEach(mesa => {
+        Object.values(mesa).forEach(estado => {
+            if (estado === 'present') presentes++;
+            if (estado === 'absent') ausentes++;
+        });
+    });
+
+    document.getElementById('totalPresentes').textContent = presentes;
+    document.getElementById('totalAusentes').textContent = ausentes;
+}
+
+function configurarEventListeners() {
+    const searchInput = document.getElementById('searchInput');
+    const searchBtn = document.getElementById('searchBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+
+    searchInput.addEventListener('input', function() {
+        if (this.value.length > 0) {
+            clearSearchBtn.classList.add('active');
+            if (this.value.length >= 2) {
+                realizarBusqueda();
+            }
+        } else {
+            clearSearchBtn.classList.remove('active');
+            ocultarResultados();
+        }
+    });
+
+    searchInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            realizarBusqueda();
+        }
+    });
+
+    searchBtn.addEventListener('click', realizarBusqueda);
+    resetBtn.addEventListener('click', limpiarTodo);
+    clearSearchBtn.addEventListener('click', function() {
+        searchInput.value = '';
+        this.classList.remove('active');
+        ocultarResultados();
+        searchInput.focus();
+    });
+
+    ['fechaFilter', 'ubicacionFilter', 'horarioFilter'].forEach(id => {
+        document.getElementById(id).addEventListener('change', realizarBusqueda);
+    });
+
+    document.getElementById('generateReportBtn').addEventListener('click', generarInforme);
+    document.getElementById('closeModal').addEventListener('click', cerrarModal);
+    document.getElementById('printReportBtn').addEventListener('click', () => window.print());
+}
+
+function realizarBusqueda() {
+    const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+    const fechaSeleccionada = document.getElementById('fechaFilter').value;
+    const ubicacionSeleccionada = document.getElementById('ubicacionFilter').value;
+    const horarioSeleccionado = document.getElementById('horarioFilter').value;
+
+    if (!searchTerm && !fechaSeleccionada && !ubicacionSeleccionada && !horarioSeleccionado) {
+        ocultarResultados();
+        return;
+    }
+
+    const mesasFiltradas = DB_MESAS.mesas.filter(mesa => {
+        let coincideTexto = true;
+        if (searchTerm) {
+            const coincideProfesor = mesa.profesores.some(p => p.toLowerCase().includes(searchTerm));
+            const coincideArea = mesa.area.toLowerCase().includes(searchTerm);
+            const coincideUbicacion = mesa.ubicacion.toLowerCase().includes(searchTerm);
+            coincideTexto = coincideProfesor || coincideArea || coincideUbicacion;
+        }
+
+        let coincideFecha = true;
+        if (fechaSeleccionada) {
+            coincideFecha = mesa.fecha === fechaSeleccionada;
+        }
+
+        let coincideUbicacion = true;
+        if (ubicacionSeleccionada) {
+            coincideUbicacion = mesa.ubicacion === ubicacionSeleccionada;
+        }
+
+        let coincideHorario = true;
+        if (horarioSeleccionado) {
+            coincideHorario = mesa.hora === horarioSeleccionado;
+        }
+
+        return coincideTexto && coincideFecha && coincideUbicacion && coincideHorario;
+    });
+
+    mostrarResultados(mesasFiltradas);
+}
+
+function mostrarResultados(mesas) {
+    const resultsSection = document.getElementById('resultsSection');
+    const resultsGrid = document.getElementById('resultsGrid');
+    const resultsCount = document.getElementById('resultsCount');
+
+    resultsSection.classList.add('active');
+    resultsCount.innerHTML = `Resultados encontrados: <strong>${mesas.length}</strong>`;
+
+    if (mesas.length === 0) {
+        resultsGrid.innerHTML = `
+            <div class="no-results">
+                <div class="no-results-icon">🔍</div>
+                <p style="font-size: 1.2em; color: #4a5568;">No se encontraron mesas de exámenes</p>
+                <p>Intente con otros criterios de búsqueda</p>
+            </div>
+        `;
+        return;
+    }
+
+    resultsGrid.innerHTML = mesas.map(mesa => crearCardMesa(mesa)).join('');
+}
+
+function crearCardMesa(mesa) {
+    const profesoresHTML = mesa.profesores.map(profesor => {
+        const estado = attendanceData[mesa.id][profesor];
+        const profesorEscapado = profesor.replace(/'/g, "\\'");
+        return `
+            <div class="profesor-item">
+                <span class="profesor-nombre">${profesor}</span>
+                <div class="attendance-controls">
+                    <button class="attendance-btn btn-present ${estado === 'present' ? 'active' : ''}" 
+                            onclick="marcarAsistencia(${mesa.id}, '${profesorEscapado}', 'present')">
+                        ✓ Presente
+                    </button>
+                    <button class="attendance-btn btn-absent ${estado === 'absent' ? 'active' : ''}"
+                            onclick="marcarAsistencia(${mesa.id}, '${profesorEscapado}', 'absent')">
+                        ✗ Ausente
+                    </button>
+                </div>
+            </div>
+        `;
+    }).join('');
+
+    const presentes = mesa.profesores.filter(p => attendanceData[mesa.id][p] === 'present').length;
+    const ausentes = mesa.profesores.filter(p => attendanceData[mesa.id][p] === 'absent').length;
+    const sinMarcar = mesa.profesores.length - presentes - ausentes;
+
+    return `
+        <div class="mesa-card">
+            <div class="mesa-header">
+                <div>
+                    <div class="mesa-title">${mesa.area}</div>
+                    <span class="mesa-ubicacion">📍 ${mesa.ubicacion}</span>
+                </div>
+            </div>
+
+            <div class="mesa-details">
+                <div class="detail-item">
+                    <span class="detail-label">📅 Fecha</span>
+                    <span class="detail-value">${mesa.dia_semana} ${mesa.fecha}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">🕐 Hora</span>
+                    <span class="detail-value">${mesa.hora}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">👥 Total Profesores</span>
+                    <span class="detail-value">${mesa.profesores.length}</span>
+                </div>
+            </div>
+
+            <div class="profesores-section">
+                <div class="profesores-title">👨‍🏫 Profesores Asignados (${mesa.profesores.length})</div>
+                ${profesoresHTML}
+            </div>
+
+            ${(presentes + ausentes > 0) ? `
+            <div class="summary-section">
+                <div class="summary-text">
+                    <strong>Resumen:</strong> 
+                    ${presentes} presente(s), ${ausentes} ausente(s), ${sinMarcar} sin marcar
+                </div>
+            </div>
+            ` : ''}
+        </div>
+    `;
+}
+
+function marcarAsistencia(mesaId, profesor, estado) {
+    if (attendanceData[mesaId][profesor] === estado) {
+        attendanceData[mesaId][profesor] = null;
+    } else {
+        attendanceData[mesaId][profesor] = estado;
+    }
+    
+    actualizarEstadisticasAsistencia();
+    realizarBusqueda();
+}
+
+function ocultarResultados() {
+    document.getElementById('resultsSection').classList.remove('active');
+}
+
+function limpiarTodo() {
+    document.getElementById('searchInput').value = '';
+    document.getElementById('fechaFilter').value = '';
+    document.getElementById('ubicacionFilter').value = '';
+    document.getElementById('horarioFilter').value = '';
+    document.getElementById('clearSearchBtn').classList.remove('active');
+    ocultarResultados();
+    document.getElementById('searchInput').focus();
+}
+
+function generarInforme() {
+    const fechaActual = new Date().toLocaleString('es-AR', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+
+    let totalPresentes = 0;
+    let totalAusentes = 0;
+
+    const mesasConAsistencia = DB_MESAS.mesas.map(mesa => {
+        const presentes = [];
+        const ausentes = [];
+
+        mesa.profesores.forEach(profesor => {
+            const estado = attendanceData[mesa.id][profesor];
+            if (estado === 'present') {
+                presentes.push(profesor);
+                totalPresentes++;
+            } else if (estado === 'absent') {
+                ausentes.push(profesor);
+                totalAusentes++;
+            }
+        });
+
+        return { mesa, presentes, ausentes };
+    }).filter(item => item.presentes.length > 0 || item.ausentes.length > 0);
+
+    if (mesasConAsistencia.length === 0) {
+        alert('No hay registros de asistencia para generar el informe. Marque la asistencia de los profesores primero.');
+        return;
+    }
+
+    const reportHTML = `
+        <div class="report-header">
+            <div class="report-title">Informe de Asistencia - Mesas de Exámenes</div>
+            <div class="report-subtitle">Febrero 2026</div>
+            <div class="report-subtitle" style="font-size: 0.9em; margin-top: 10px;">
+                Generado el: ${fechaActual}
+            </div>
+        </div>
+
+        <div style="margin: 30px 0; padding: 20px; background: #f7fafc; border-radius: 8px;">
+            <h3 style="margin-bottom: 15px; color: #2d3748;">Resumen General</h3>
+            <p><strong>Total de profesores presentes:</strong> ${totalPresentes}</p>
+            <p><strong>Total de profesores ausentes:</strong> ${totalAusentes}</p>
+            <p><strong>Mesas con registros:</strong> ${mesasConAsistencia.length} de ${DB_MESAS.mesas.length}</p>
+        </div>
+
+        ${mesasConAsistencia.map(item => `
+            <div style="margin: 30px 0; page-break-inside: avoid;">
+                <h3 style="color: #2d3748; margin-bottom: 15px;">
+                    ${item.mesa.area} - ${item.mesa.ubicacion}
+                </h3>
+                <p style="margin-bottom: 10px;">
+                    <strong>Fecha:</strong> ${item.mesa.dia_semana} ${item.mesa.fecha} - 
+                    <strong>Hora:</strong> ${item.mesa.hora}
+                </p>
+
+                <table class="report-table">
+                    <thead>
+                        <tr>
+                            <th>Profesor</th>
+                            <th style="width: 150px;">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${item.presentes.map(p => `
+                            <tr>
+                                <td>${p}</td>
+                                <td><span class="status-present">✓ PRESENTE</span></td>
+                            </tr>
+                        `).join('')}
+                        ${item.ausentes.map(p => `
+                            <tr>
+                                <td>${p}</td>
+                                <td><span class="status-absent">✗ AUSENTE</span></td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+        `).join('')}
+    `;
+
+    document.getElementById('reportContent').innerHTML = reportHTML;
+    document.getElementById('reportModal').classList.add('active');
+}
+
+function cerrarModal() {
+    document.getElementById('reportModal').classList.remove('active');
+}
+
+window.onclick = function(event) {
+    const modal = document.getElementById('reportModal');
+    if (event.target === modal) {
+        cerrarModal();
+    }
+}
+    </script>
+</body>
+</html>
